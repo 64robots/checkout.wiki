@@ -50,49 +50,84 @@ response: {
 
 ## Create Cart
 
+Creates an empty cart or a cart with a product of quantity
+
 `GET /api/carts`
 
 ```
 optional parameters: {
-  product_id: 1,
-  quantity: 1
+  product_id: integer,exists: products
+  quantity: integer|gte:1
+}
+
+response: {...} // standard cart response
+```
+
+## Add Product to Cart
+
+`POST /api/carts/{cart-token}/cart-items`
+
+```
+required parameters: {
+  product_id: integer|exists: products
+}
+
+optional parameters: {
+  quantity: integer // by default 1,
+  customer_note: string
 }
 
 response: {...} // standard cart response
 ```
 
 ## Update Cart
+
+Updates cart customer email, shipping and billing details.
+If applied `coupon_code` exists in the coupons table, discount will be added to the cart.
 
 `PUT /api/carts/{cart-token}`
 
 ```
 optional paramenters: {
-  coupon_code: string,
-  'customer_email': string|email,
-  'customer_notes': string,
-  'shipping_first_name': string,
-  'shipping_last_name': string,
-  'shipping_address_line1': string,
-  'shipping_address_line2': string,
-  'shipping_address_city': string,
-  'shipping_address_region': string,
-  'shipping_address_zipcode': string,
-  'shipping_address_phone': string,
-  'billing_same': 'boolean,
-  'billing_first_name': string,
-  'billing_last_name': string,
-  'billing_address_line1': string,
-  'billing_address_line2': string,
-  'billing_address_city': string,
-  'billing_address_region': string,
-  'billing_address_zipcode': string,
-  'billing_address_phone': string
+  coupon_code: string|exists: coupons,
+  customer_email: string|email,
+  customer_notes: string,
+  shipping_first_name: string,
+  shipping_last_name: string,
+  shipping_address_line1: string,
+  shipping_address_line2: string,
+  shipping_address_city: string,
+  shipping_address_region: string,
+  shipping_address_zipcode: string,
+  shipping_address_phone: string,
+  billing_same: boolean,
+  billing_first_name: string,
+  billing_last_name: string,
+  billing_address_line1: string,
+  billing_address_line2: string,
+  billing_address_city: string,
+  billing_address_region: string,
+  billing_address_zipcode: string,
+  billing_address_phone: string
 }
 
 response: {...} // standard cart response
 ```
 
-## Update Cart
+## Update Cart Item
+
+`PUT /api/car-items/{cart-item-token}`
+
+```
+optional parameters: {
+  quantity: integer // by default 1,
+  customer_note: string
+}
+
+response: {...} // standard cart response
+```
+
+## Delete Cart
 
 `DELETE /api/carts/{cart-token}`
 
@@ -100,4 +135,28 @@ response: {...} // standard cart response
 response: {
   "success": true
 }
+```
+
+## Delete Cart Item
+
+`DELETE /api/cart-items/{cart-item-token}`
+
+```
+response: {
+  "success": true
+}
+```
+
+## Shipping address autocomplete
+
+Shipping city and state is automatically resolved from zip code using GeoNames service http://www.geonames.org/
+
+`PUT /api/carts/{cart-token}/zipcode`
+
+```
+required parameters: {
+  zipcode: string
+}
+
+response: {...} // standard cart response
 ```
